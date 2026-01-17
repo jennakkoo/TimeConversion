@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Time Difference → Decimal</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; padding: 24px; max-width: 520px; margin: 0 auto; }
+    h1 { margin: 0 0 10px; }
+    .muted { color:#666; font-size:13px; margin: 0 0 16px; }
+    label { display:block; margin: 14px 0 6px; font-size: 14px; }
+    input { width: 100%; padding: 12px; font-size: 16px; }
+    .out { margin-top: 18px; padding: 14px; border: 1px solid #ddd; border-radius: 10px; }
+    .big { font-size: 28px; font-weight: 700; }
+    .small { color:#666; font-size: 13px; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <h1>Time Difference → Decimal</h1>
+  <div class="muted">Example: Start <b>10:15</b>, End <b>10:30</b> → <b>0.25</b></div>
+
+  <label for="start">Start time</label>
+  <input id="start" type="time" />
+
+  <label for="end">End time</label>
+  <input id="end" type="time" />
+
+  <div class="out">
+    <div class="big" id="result">—</div>
+    <div class="small" id="detail">Enter both times.</div>
+  </div>
+
+  <script>
+    const startEl = document.getElementById("start");
+    const endEl = document.getElementById("end");
+    const resultEl = document.getElementById("result");
+    const detailEl = document.getElementById("detail");
+
+    function timeToMinutes(t) {
+      if (!t) return null;
+      const [h, m] = t.split(":").map(Number);
+      if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
+      return h * 60 + m;
+    }
+
+    function format2(x) {
+      return (Math.round(x * 100) / 100).toFixed(2);
+    }
+
+    function compute() {
+      const start = timeToMinutes(startEl.value);
+      const end = timeToMinutes(endEl.value);
+
+      if (start === null || end === null) {
+        resultEl.textContent = "—";
+        detailEl.textContent = "Enter both times.";
+        return;
+      }
+
+      let diffMin = end - start;
+
+      // If end is earlier than start, assume it crosses midnight (overnight)
+      if (diffMin < 0) diffMin += 24 * 60;
+
+      const decimalHours = diffMin / 60;
+
+      resultEl.textContent = format2(decimalHours);
+      detailEl.textContent = `Difference: ${diffMin} minutes`;
+    }
+
+    startEl.addEventListener("input", compute);
+    endEl.addEventListener("input", compute);
+
+    // Optional: prefill demo values
+    // startEl.value = "10:15";
+    // endEl.value = "10:30";
+    // compute();
+  </script>
+</body>
+</html>
